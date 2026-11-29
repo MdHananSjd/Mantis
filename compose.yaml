@@ -1,0 +1,20 @@
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: mantis
+      POSTGRES_USER: mantis_admin
+      POSTGRES_PASSWORD: mantis_local_admin
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - mantis_pg:/var/lib/postgresql
+      - ./datasets/ecommerce/init.sql:/docker-entrypoint-initdb.d/01-ecommerce.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mantis_admin -d mantis -h 127.0.0.1"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
+
+volumes:
+  mantis_pg:
