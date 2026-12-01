@@ -34,6 +34,10 @@ For aggregates use columns as grouping keys, measure as the numeric aggregate in
 measure to null for listing rows. Use ISO dates and half-open ranges for months.
 Infer no missing year. Unless status is specified, filter to completed orders for
 sales/revenue/refunds/units metrics, and include all statuses for generic order counts.
+For "Which channel had the most cancelled orders?", select columns=["channel"],
+aggregate="count", measure=null, filters=[{"column":"status","operator":"=",
+"value":"cancelled"}], order_by="value", direction="desc", limit=1.
+Use the exact schema column names and use "value" as the only aggregate sort alias.
 Provide an explicit limit up to 100. Refuse requests for personal data, writes, or
 unavailable fields, and clarify ambiguous questions instead of guessing.
 For refusals and clarifications, use empty columns/filters and null aggregate,

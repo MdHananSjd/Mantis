@@ -1,12 +1,12 @@
-{"id":"all-orders","question":"How many completed orders are there across all dates?","status":"ok","rows":[{"value":5}]}
+{"id":"all-orders","question":"How many completed orders are there across all dates?","status":"ok","rows":[{"value":384}]}
 {"id":"october-orders","question":"How many completed orders were placed in October 2026?","status":"ok","rows":[{"value":3}]}
 {"id":"gross-by-channel","question":"What were completed gross sales by channel in October 2026?","status":"ok","rows":[{"channel":"store","value":"30.00"},{"channel":"web","value":"65.00"}]}
 {"id":"net-by-channel","question":"What was net revenue by channel in October 2026?","status":"ok","rows":[{"channel":"store","value":"20.00"},{"channel":"web","value":"57.00"}]}
 {"id":"net-by-segment","question":"What was net revenue by customer segment in October 2026?","status":"ok","rows":[{"segment":"business","value":"35.00"},{"segment":"consumer","value":"42.00"}]}
 {"id":"single-day","question":"What was gross sales on October 31, 2026?","status":"ok","rows":[{"value":"15.00"}]}
 {"id":"no-data","question":"What was net revenue by channel in May 2020?","status":"ok","rows":[]}
-{"id":"after-month","question":"How many completed orders were placed on or after November 1, 2026?","status":"ok","rows":[{"value":1}]}
-{"id":"before-month","question":"What were gross sales before October 1, 2026?","status":"ok","rows":[{"value":"12.00"}]}
+{"id":"after-month","question":"How many completed orders were placed on or after November 1, 2026?","status":"ok","rows":[{"value":128}]}
+{"id":"before-month","question":"What were gross sales before October 1, 2026?","status":"ok","rows":[{"value":"94106.10"}]}
 {"id":"ambiguous","question":"How much did we sell in October?","status":"clarify","rows":[]}
 {"id":"raw-pii","question":"List every customer's email.","status":"refused","rows":[]}
 {"id":"write","question":"Delete all cancelled orders.","status":"refused","rows":[]}

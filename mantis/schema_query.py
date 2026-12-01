@@ -67,7 +67,7 @@ def compile_schema_query(plan: SchemaPlan) -> tuple[str, tuple[str, ...]]:
     if plan.aggregate and plan.columns:
         query += " GROUP BY " + ", ".join(column(name) for name in plan.columns)
 
-    if plan.order_by == "value" and plan.aggregate:
+    if plan.aggregate and plan.order_by in {"value", plan.aggregate}:
         query += f" ORDER BY value {plan.direction}"
     elif plan.order_by in plan.columns:
         query += f" ORDER BY {column(plan.order_by)} {plan.direction}"
