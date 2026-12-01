@@ -4,29 +4,33 @@ Mantis is a natural-language analytics API for synthetic e-commerce data. Ask ab
 
 The prototype supports grouping by sales channel or customer segment and filtering by order date. Refunds are attributed to the original order date. The seed includes an order with multiple items and refunds to test for double counting.
 
-## Quick start
+## Run the React workspace
 
-You’ll need Python 3.12, [uv](https://docs.astral.sh/uv/), Docker Compose, and an OpenAI API key with access to a model that supports structured outputs.
+You’ll need Python 3.12, [uv](https://docs.astral.sh/uv/), Node.js 22.12 or newer, and Docker Compose. Start Docker Desktop before running these commands.
 
 ```sh
 uv sync --locked --python 3.12
 docker compose up -d --wait postgres
-export MANTIS_MODEL=gpt-4.1-mini
-# Set OPENAI_API_KEY in your environment before starting the API.
-uv run --locked uvicorn mantis.api:app
+npm ci --prefix frontend
+npm run build --prefix frontend
+MANTIS_DEMO=1 uv run --locked uvicorn mantis.api:app
 ```
 
-The API uses the restricted demo database role by default. Set `MANTIS_DATABASE_URL` to connect to another seeded database. Docker seeds the database when it initializes the volume.
+Open [Mantis](http://127.0.0.1:8000) and choose a sample question. Demo mode runs three built-in questions against PostgreSQL without an API key. Net revenue by channel in October 2026 returns **20.00 for store** and **57.00 for web**. The UI displays the answer, result table, SQL, bound parameters, and elapsed time.
 
-Open the [interactive API docs](http://127.0.0.1:8000/docs) or send a request from another terminal.
+For free-text questions, stop the demo server, set `OPENAI_API_KEY` in your environment, and run the server in model mode.
 
 ```sh
-curl -s http://127.0.0.1:8000/ask \
-  -H 'Content-Type: application/json' \
-  -d '{"question":"What was net revenue by channel in October 2026?"}'
+MANTIS_MODEL=gpt-4.1-mini uv run --locked uvicorn mantis.api:app
 ```
 
-For that question, the seeded result is **20.00 for store** and **57.00 for web**. Try asking for customer email addresses to exercise the refusal path, or ask for October sales without specifying a year to exercise clarification.
+FastAPI serves the built React files and the API on the same origin. Rebuild the frontend after editing its source. The [API reference](http://127.0.0.1:8000/docs) also exposes `POST /ask`.
+
+### PostgreSQL startup
+
+If Compose reports a missing Docker socket, open Docker Desktop and wait for its engine to finish starting. Check the engine with `docker info`. If the first startup is slow, run `docker compose --progress plain pull postgres` to inspect the image download, then retry `docker compose up -d --wait postgres`. Check service health with `docker compose ps` and initialization logs with `docker compose logs postgres`.
+
+PostgreSQL loads the demo data when it initializes the volume. Mantis connects on port 55432 by default. Set `MANTIS_DATABASE_URL` to use another seeded database.
 
 ## How it works
 
@@ -62,6 +66,7 @@ The runner compares agent responses with labeled statuses and expected rows. It 
 
 | Path | Contents |
 | --- | --- |
+| [frontend/](frontend/) | React analytics workspace |
 | [mantis/](mantis/) | API, LangGraph workflow, SQL compiler, and eval runner |
 | [datasets/ecommerce/](datasets/ecommerce/) | PostgreSQL schema, seed data, and labeled eval cases |
 | [tests/](tests/) | Deterministic and PostgreSQL integration tests |

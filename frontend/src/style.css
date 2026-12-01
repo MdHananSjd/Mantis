@@ -1,0 +1,21 @@
+:root{font-family:Georgia,serif;color:#172920;background:#f3f2e9;line-height:1.5;--line:#d6dbcb;--ink:#172920;--accent:#bbdf7d}
+*{box-sizing:border-box}body{margin:0}main{max-width:1160px;margin:auto;padding:0 clamp(18px,5vw,68px) 64px}
+header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:20px 0;font:14px 'Courier New',monospace}
+header strong{letter-spacing:.17em}.mark{color:#56762b}
+.intro{padding:clamp(30px,5vw,66px) 0 25px}.eyebrow,h3,.timing{font:12px 'Courier New',monospace;letter-spacing:.08em}
+h1{font-weight:400;font-size:clamp(54px,9vw,112px);line-height:.89;letter-spacing:-.085em;margin:17px 0 21px}
+h1 span{color:#56762b}.intro>p:last-child{max-width:490px;color:#465748}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:14px}
+.panel{padding:clamp(16px,3vw,29px);border:1px solid var(--line);border-radius:10px;background:#fffef6;min-width:0}
+.output{background:var(--ink);color:#eff4e7;border-color:var(--ink)}
+h2{font-size:23px;margin:0 0 16px;font-weight:400}h3{text-transform:uppercase;margin:22px 0 8px}
+label,.mode,.submitted,.empty,.error,button,textarea,summary,table{font-family:Verdana,sans-serif;font-size:13px}
+textarea{resize:vertical;min-height:85px;width:100%;display:block;margin:7px 0 10px;padding:10px;background:#fafbf4;border:1px solid #aab6a3;border-radius:5px;color:var(--ink)}
+button{cursor:pointer;color:var(--ink);text-align:left}button:disabled{opacity:.6;cursor:default}
+button:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #789c46;outline-offset:3px}
+.primary{padding:10px 14px;border:1px solid #719043;border-radius:5px;background:var(--accent);font-weight:bold}
+.examples button{display:flex;justify-content:space-between;gap:10px;width:100%;padding:10px 0;border:0;border-top:1px solid var(--line);background:transparent;line-height:1.45}
+.examples button:hover:not(:disabled){color:#426324}.submitted,.empty,.timing{color:#c7d5c1}.answer{font-size:21px;color:#d4efa3}
+.error{color:#ffbea9}.table-wrap,pre{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left}td,th{padding:8px;border-bottom:1px solid #496052}
+details{margin-top:16px}summary{cursor:pointer;color:#d4efa3}pre{padding:8px;background:#101c16;color:#e6f0df}
+@media(max-width:680px){.workspace{grid-template-columns:1fr}}
