@@ -1,4 +1,22 @@
 services:
+  app:
+    build: .
+    environment:
+      MANTIS_DEMO: "${MANTIS_DEMO:-1}"
+      MANTIS_MODEL: "${MANTIS_MODEL:-gpt-4.1-mini}"
+      OPENAI_API_KEY: "${OPENAI_API_KEY:-}"
+      MANTIS_DATABASE_URL: "${MANTIS_DATABASE_URL:-postgresql://mantis_reader:mantis_local_reader@postgres:5432/mantis}"
+    ports:
+      - "127.0.0.1:${MANTIS_PORT:-8080}:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/healthz', timeout=2).close()"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
   postgres:
     image: postgres:18
     environment:

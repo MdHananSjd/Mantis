@@ -4,7 +4,32 @@ Mantis is a natural-language analytics API for synthetic e-commerce data. Ask ab
 
 The prototype supports grouping by sales channel or customer segment and filtering by order date. Refunds are attributed to the original order date. The seed includes an order with multiple items and refunds to test for double counting.
 
-## Run the React workspace
+## Run with Docker Compose
+
+Start Docker Desktop, then run:
+
+```sh
+docker compose up -d --build --wait
+docker compose ps
+```
+
+Open [Mantis](http://127.0.0.1:8080). The app container serves React and FastAPI on one origin. It connects to the PostgreSQL container at `postgres:5432`. Compose starts in local mode, which accepts supported questions without an API key.
+
+To enable OpenAI mode, export `OPENAI_API_KEY` in your shell, then run:
+
+```sh
+MANTIS_DEMO=0 MANTIS_MODEL=gpt-4.1-mini docker compose up -d --wait app
+```
+
+Use `docker compose logs -f app postgres` to inspect startup and requests. Set `MANTIS_PORT` to change the default host port of 8080. `docker compose down` stops the services and preserves the database volume.
+
+### Deploy the app image
+
+Build the same image with `docker build -t mantis-app .`. Configure the deployment platform to route traffic to container port 8000 and use `GET /healthz` for process health. Supply `MANTIS_DATABASE_URL` with a restricted PostgreSQL connection through the platform’s runtime configuration. Provision the database schema and reader grants separately. The local Compose initialization script contains synthetic fixtures and local credentials.
+
+Set `MANTIS_DEMO=1` for the local planner, or configure `MANTIS_MODEL` and inject `OPENAI_API_KEY` through the platform’s secret settings for OpenAI mode.
+
+## Run directly on your machine
 
 You’ll need Python 3.12, [uv](https://docs.astral.sh/uv/), Node.js 22.12 or newer, and Docker Compose. Start Docker Desktop before running these commands.
 
