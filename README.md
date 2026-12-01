@@ -16,9 +16,9 @@ npm run build --prefix frontend
 MANTIS_DEMO=1 uv run --locked uvicorn mantis.api:app
 ```
 
-Open [Mantis](http://127.0.0.1:8000) and choose a sample question. Demo mode runs three built-in questions against PostgreSQL without an API key. Net revenue by channel in October 2026 returns **20.00 for store** and **57.00 for web**. The UI displays the answer, result table, SQL, bound parameters, and elapsed time.
+Open [Mantis](http://127.0.0.1:8000) and type a question or choose an example. Local mode supports completed orders, gross sales, and net revenue, optionally followed by a grouping and a month or ISO date. It queries PostgreSQL without an API key. Net revenue by channel in October 2026 returns **20.00 for store** and **57.00 for web**. The UI displays the answer, result table, SQL, bound parameters, and elapsed time.
 
-For free-text questions, stop the demo server, set `OPENAI_API_KEY` in your environment, and run the server in model mode.
+For OpenAI-powered question interpretation, stop the demo server, set `OPENAI_API_KEY` in your environment, and run the server in model mode.
 
 ```sh
 MANTIS_MODEL=gpt-4.1-mini uv run --locked uvicorn mantis.api:app

@@ -54,8 +54,8 @@ function App() {
       <div className="workspace">
         <section className="panel input">
           <h2>New question</h2>
-          {workspace?.demo ? <p className="mode">Demo mode · Choose an example to query PostgreSQL.</p> : null}
-          {workspace && !workspace.demo && (
+          {workspace?.demo ? <p className="mode">Local mode · Try a supported metric, optional grouping, and a month or ISO date.</p> : null}
+          {workspace && (
             <form onSubmit={event => { event.preventDefault(); ask(question.trim()); }}>
               <label htmlFor="question">What would you like to know?</label>
               <textarea id="question" maxLength={500} value={question} onChange={event => setQuestion(event.target.value)} placeholder="Ask about sales, orders, or revenue…" />
