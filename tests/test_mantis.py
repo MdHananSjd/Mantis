@@ -87,3 +87,29 @@ def test_reader_cannot_select_raw_customers(test_dsn):
         assert conn.execute("SHOW transaction_read_only").fetchone() == ("on",)
         with pytest.raises(psycopg.errors.InsufficientPrivilege):
             conn.execute("SELECT email FROM commerce.customers")
+
+
+def test_schema_plan_refuses_unknown_columns():
+    from mantis.schema_query import SchemaPlan, compile_schema_query
+
+    plan = SchemaPlan(
+        action="query", columns=["email"], aggregate=None, measure=None,
+        filters=[], order_by=None, direction="asc", limit=10,
+    )
+    with pytest.raises(ValueError, match="Unknown report column"):
+        compile_schema_query(plan)
+
+
+def test_schema_query_counts_cancelled_orders_by_channel(test_dsn):
+    from mantis.schema_query import Filter, SchemaPlan, compile_schema_query
+
+    plan = SchemaPlan(
+        action="query", columns=["channel"], aggregate="count", measure=None,
+        filters=[Filter(column="status", operator="=", value="cancelled"),
+                 Filter(column="ordered_on", operator=">=", value="2026-10-01"),
+                 Filter(column="ordered_on", operator="<", value="2026-11-01")],
+        order_by=None, direction="asc", limit=20,
+    )
+    assert postgres_executor(test_dsn)(*compile_schema_query(plan)) == [
+        {"channel": "web", "value": 1},
+    ]

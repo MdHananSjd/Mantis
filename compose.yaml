@@ -3,7 +3,9 @@ services:
     build: .
     environment:
       MANTIS_DEMO: "${MANTIS_DEMO:-1}"
-      MANTIS_MODEL: "${MANTIS_MODEL:-gpt-4.1-mini}"
+      MANTIS_PROVIDER: "${MANTIS_PROVIDER:-openai}"
+      MANTIS_MODEL: "${MANTIS_MODEL:-}"
+      GROQ_API_KEY: "${GROQ_API_KEY:-}"
       OPENAI_API_KEY: "${OPENAI_API_KEY:-}"
       MANTIS_DATABASE_URL: "${MANTIS_DATABASE_URL:-postgresql://mantis_reader:mantis_local_reader@postgres:5432/mantis}"
     ports:
@@ -28,6 +30,7 @@ services:
     volumes:
       - mantis_pg:/var/lib/postgresql
       - ./datasets/ecommerce/init.sql:/docker-entrypoint-initdb.d/01-ecommerce.sql:ro
+      - ./datasets/ecommerce/expand.sql:/docker-entrypoint-initdb.d/02-expand.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U mantis_admin -d mantis -h 127.0.0.1"]
       interval: 2s

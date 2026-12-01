@@ -14,10 +14,20 @@ LOCAL_DSN = "postgresql://mantis_reader:mantis_local_reader@127.0.0.1:55432/mant
 
 
 def configured_agent():
-    return build_agent(
-        openai_planner(os.environ["MANTIS_MODEL"]),
-        postgres_executor(os.getenv("MANTIS_DATABASE_URL", LOCAL_DSN)),
-    )
+    provider = os.getenv("MANTIS_PROVIDER", "openai")
+    if provider == "groq":
+        key = os.getenv("GROQ_API_KEY")
+        if not key:
+            raise RuntimeError("Set GROQ_API_KEY to use the Groq planner.")
+        planner = openai_planner(
+            os.getenv("MANTIS_MODEL") or "openai/gpt-oss-20b",
+            base_url="https://api.groq.com/openai/v1", api_key=key, schema_mode=True,
+        )
+    elif provider == "openai":
+        planner = openai_planner(os.getenv("MANTIS_MODEL") or "gpt-4.1-mini", schema_mode=True)
+    else:
+        raise ValueError("MANTIS_PROVIDER must be openai or groq.")
+    return build_agent(planner, postgres_executor(os.getenv("MANTIS_DATABASE_URL", LOCAL_DSN)))
 
 
 @asynccontextmanager

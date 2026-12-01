@@ -2,7 +2,7 @@
 
 Mantis is a natural-language analytics API for synthetic e-commerce data. Ask about completed order counts, gross sales, or net revenue, then inspect the SQL, bound parameters, and result rows behind the answer.
 
-The prototype supports grouping by sales channel or customer segment and filtering by order date. Refunds are attributed to the original order date. The seed includes an order with multiple items and refunds to test for double counting.
+In model mode, Mantis can list, filter, group, and rank orders using a schema description of the read-only `analytics.orders` view. Try “Which channel had the most cancelled orders?” or “List the five biggest refunds.” Refunds are attributed to the original order date. The seed includes an order with multiple items and refunds to test for double counting.
 
 ## Run with Docker Compose
 
@@ -22,6 +22,20 @@ MANTIS_DEMO=0 MANTIS_MODEL=gpt-4.1-mini docker compose up -d --wait app
 ```
 
 Use `docker compose logs -f app postgres` to inspect startup and requests. Set `MANTIS_PORT` to change the default host port of 8080. `docker compose down` stops the services and preserves the database volume.
+
+### Use Groq for free-form questions
+
+In zsh, enter your Groq key at the hidden prompt and rebuild the app:
+
+```zsh
+read -rs 'GROQ_API_KEY?Paste your Groq API key: '
+echo
+export GROQ_API_KEY
+MANTIS_DEMO=0 MANTIS_PROVIDER=groq MANTIS_MODEL=openai/gpt-oss-20b \
+  docker compose up -d --build --wait app
+```
+
+Refresh the app on port 8080. The Groq key stays in the backend container environment. To run the live eval from the host with the same key, use `MANTIS_PROVIDER=groq MANTIS_MODEL=openai/gpt-oss-20b uv run --locked python -m mantis.eval datasets/ecommerce/evals.jsonl`.
 
 ### Deploy the app image
 
@@ -55,13 +69,19 @@ FastAPI serves the built React files and the API on the same origin. Rebuild the
 
 If Compose reports a missing Docker socket, open Docker Desktop and wait for its engine to finish starting. Check the engine with `docker info`. If the first startup is slow, run `docker compose --progress plain pull postgres` to inspect the image download, then retry `docker compose up -d --wait postgres`. Check service health with `docker compose ps` and initialization logs with `docker compose logs postgres`.
 
-PostgreSQL loads the demo data when it initializes the volume. Mantis connects on port 55432 by default. Set `MANTIS_DATABASE_URL` to use another seeded database.
+PostgreSQL loads the seed scripts when it initializes the volume. For an existing Compose volume, apply the additive seed once:
+
+```sh
+docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U mantis_admin -d mantis < datasets/ecommerce/expand.sql
+```
+
+The script can be rerun and preserves existing rows. Mantis connects on port 55432 by default. Set `MANTIS_DATABASE_URL` to use another seeded database.
 
 ## How it works
 
-1. **Plan.** LangChain's OpenAI integration converts the question into a typed plan with one supported metric, an optional grouping, and optional date bounds.
+1. **Plan.** The configured model receives the exposed order schema and returns a typed report plan with selected columns, filters, grouping, sorting, and an optional aggregate.
 2. **Route.** LangGraph directs the plan to query execution, refusal, or clarification.
-3. **Execute.** Python compiles approved metrics and dimensions into parameterized SQL. PostgreSQL runs it in a read-only transaction with a statement timeout. The application role can select from an analytics view that excludes customer emails and IDs.
+3. **Execute.** Python validates report columns and operators and compiles the plan into parameterized SQL. PostgreSQL runs it in a read-only transaction with a statement timeout. The application role can select from an analytics view that excludes customer emails and IDs.
 4. **Answer.** The API formats the returned rows into a response and includes the SQL, parameters, and elapsed time.
 
 ## Tests and evaluations

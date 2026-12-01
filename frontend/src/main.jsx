@@ -49,7 +49,7 @@ function App() {
       <section className="intro">
         <p className="eyebrow">SYNTHETIC COMMERCE DATA</p>
         <h1>Ask your<br />sales data<span>.</span></h1>
-        <p>Explore completed orders, gross sales, and net revenue. Every query answer includes the rows behind it.</p>
+        <p>Explore orders, sales, and refunds. Every query answer includes the rows behind it.</p>
       </section>
       <div className="workspace">
         <section className="panel input">
